@@ -35,3 +35,6 @@ ro.product.marketname=Poco X7 Pro
 wifi.direct.interface=p2p0
 wifi.interface=wlan0
 wifi.tethering.interface=ap0
+
+# Memtag
+persist.arm64.memtag.default=off
