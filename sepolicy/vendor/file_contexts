@@ -13,9 +13,7 @@
 /(vendor|system/vendor)/bin/hw/vendor.xiaomi.hardware.batteryantiaging-service               u:object_r:hal_batteryantiaging_default_exec:s0
 
 # Camera
-/data/vendor/camera(/.*)?                                                                              u:object_r:vendor_camera_data_file:s0
-/mnt/vendor/persist/camera(/.*)?                                                                       u:object_r:camera_persist_file:s0
-/odm/bin/crossbuild(/.*)?    u:object_r:vendor_bin_crossbuild_file:s0
+/odm/bin/crossbuild/DataSet/SQLiteModule/db(/.*)?                                                      u:object_r:vendor_bin_crossbuild_file:s0
 
 # Diag
 /data/vendor/bsplog(/.*)?    u:object_r:vendor_bsp_data_log_file:s0
