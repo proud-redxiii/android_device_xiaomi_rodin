@@ -10,6 +10,12 @@ typeattribute dmabuf_system_heap_device mlstrustedobject;
 typeattribute dmabuf_system_secure_heap_device dev_type;
 typeattribute dmabuf_system_secure_heap_device mlstrustedobject;
 
+# MIEV
+type miev_dev, dev_type, mlstrustedobject;
+
+# MIGT
+type migt_dev, dev_type, mlstrustedobject;
+
 # --- hbt_device ---
 type hbt_device, dev_type, mlstrustedobject;
 
