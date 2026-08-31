@@ -214,6 +214,23 @@ on property:sys.boot_completed=1
     chmod 0664 /sys/class/flashlight_core/flashlight/torchbrightness
 #END Adapt_MIodm
 
+# Xiaomi touch
+    chown system system /dev/xiaomi-touch
+    chmod 0664 /dev/xiaomi-touch
+    chown system system /sys/class/touch/touch_dev/fod_longpress_gesture_enabled
+    chmod 0664 /sys/class/touch/touch_dev/fod_longpress_gesture_enabled
+    chown system system /sys/class/touch/touch_dev/fod_longpress_gesture_state
+    chmod 0664 /sys/class/touch/touch_dev/fod_longpress_gesture_state
+    chown system system /sys/class/touch/touch_dev/gesture_single_tap_enabled
+    chmod 0664 /sys/class/touch/touch_dev/gesture_single_tap_enabled
+    chown system system /sys/class/touch/touch_dev/gesture_single_tap_state
+    chmod 0664 /sys/class/touch/touch_dev/gesture_single_tap_state
+    chown system system /sys/class/touch/touch_dev/gesture_double_tap_enabled
+    chmod 0664 /sys/class/touch/touch_dev/gesture_double_tap_enabled
+    chown system system /sys/class/touch/touch_dev/gesture_double_tap_state
+    chmod 0664 /sys/class/touch/touch_dev/gesture_double_tap_state
+
+
 service vendor_tcpdump /vendor/bin/tcpdump-vendor -i any -W 3 -C 5 -s 134 -w /data/vendor/wlan_logs/tcpdump.pcap -Z system
        class main
        user root
