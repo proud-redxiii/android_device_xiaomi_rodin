@@ -170,6 +170,8 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     LunarisDolby
 
+$(call inherit-product-if-exists, device/xiaomi/rodin-miuicamera/device.mk)
+
 # DRM
 PRODUCT_PACKAGES += \
     com.android.hardware.drm.clearkey
@@ -353,7 +355,6 @@ include hardware/mediatek/configs/properties/vendor_logtag.mk
 # Radio
 ENABLE_VENDOR_RIL_SERVICE := true
 
-$(call inherit-product, hardware/lineage/compat/frameworks/compat.mk)
 $(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
 $(call inherit-product, vendor/mediatek/ims/ims.mk)
 
