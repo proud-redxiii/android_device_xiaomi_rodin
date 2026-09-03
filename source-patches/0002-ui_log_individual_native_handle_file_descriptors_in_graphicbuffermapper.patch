@@ -1,0 +1,74 @@
+From 0a01edc8a6a147a29f98a41e059144168bb52007 Mon Sep 17 00:00:00 2001
+From: klozz <carlosj@klozz.dev>
+Date: Fri, 28 Aug 2026 08:32:48 +0000
+Subject: [PATCH 2/2] ui: Log individual native handle file descriptors in GraphicBufferMapper
+
+Signed-off-by: klozz <carlosj@klozz.dev>
+---
+ libs/ui/GraphicBufferMapper.cpp | 21 ++++++++++++++++++---
+ 1 file changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/libs/ui/GraphicBufferMapper.cpp b/libs/ui/GraphicBufferMapper.cpp
+index 28832f5887..dee8e7a38c 100644
+--- a/libs/ui/GraphicBufferMapper.cpp
++++ b/libs/ui/GraphicBufferMapper.cpp
+@@ -171,13 +171,19 @@ status_t GraphicBufferMapper::importBuffer(const native_handle_t* rawHandle, uin
+     const uint64_t frees =
+             sGbmapFrees.load(std::memory_order_relaxed);
+ 
+-    ALOGE("GBMAP IMPORT raw=%p imported=%p rawFds=%d rawInts=%d impFds=%d impInts=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d %ux%u layers=%u fmt=%d usage=0x%llx stride=%u imports=%llu frees=%llu alive=%lld",
++    ALOGE("GBMAP IMPORT raw=%p imported=%p rawFds=%d rawInts=%d rawFd0=%d rawFd1=%d rawFd2=%d impFds=%d impInts=%d impFd0=%d impFd1=%d impFd2=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d %ux%u layers=%u fmt=%d usage=0x%llx stride=%u imports=%llu frees=%llu alive=%lld",
+           rawHandle,
+           bufferHandle,
+           rawHandle ? rawHandle->numFds : -1,
+           rawHandle ? rawHandle->numInts : -1,
++          rawHandle && rawHandle->numFds > 0 ? rawHandle->data[0] : -1,
++          rawHandle && rawHandle->numFds > 1 ? rawHandle->data[1] : -1,
++          rawHandle && rawHandle->numFds > 2 ? rawHandle->data[2] : -1,
+           bufferHandle ? bufferHandle->numFds : -1,
+           bufferHandle ? bufferHandle->numInts : -1,
++          bufferHandle && bufferHandle->numFds > 0 ? bufferHandle->data[0] : -1,
++          bufferHandle && bufferHandle->numFds > 1 ? bufferHandle->data[1] : -1,
++          bufferHandle && bufferHandle->numFds > 2 ? bufferHandle->data[2] : -1,
+           (unsigned long long)bufferId,
+           idStatus,
+           (unsigned long long)allocationSize,
+@@ -228,13 +234,19 @@ status_t GraphicBufferMapper::importBufferNoValidate(const native_handle_t* rawH
+     const uint64_t frees =
+             sGbmapFrees.load(std::memory_order_relaxed);
+ 
+-    ALOGE("GBMAP IMPORT_NV raw=%p imported=%p rawFds=%d rawInts=%d impFds=%d impInts=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d imports=%llu frees=%llu alive=%lld",
++    ALOGE("GBMAP IMPORT_NV raw=%p imported=%p rawFds=%d rawInts=%d rawFd0=%d rawFd1=%d rawFd2=%d impFds=%d impInts=%d impFd0=%d impFd1=%d impFd2=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d imports=%llu frees=%llu alive=%lld",
+           rawHandle,
+           bufferHandle,
+           rawHandle ? rawHandle->numFds : -1,
+           rawHandle ? rawHandle->numInts : -1,
++          rawHandle && rawHandle->numFds > 0 ? rawHandle->data[0] : -1,
++          rawHandle && rawHandle->numFds > 1 ? rawHandle->data[1] : -1,
++          rawHandle && rawHandle->numFds > 2 ? rawHandle->data[2] : -1,
+           bufferHandle ? bufferHandle->numFds : -1,
+           bufferHandle ? bufferHandle->numInts : -1,
++          bufferHandle && bufferHandle->numFds > 0 ? bufferHandle->data[0] : -1,
++          bufferHandle && bufferHandle->numFds > 1 ? bufferHandle->data[1] : -1,
++          bufferHandle && bufferHandle->numFds > 2 ? bufferHandle->data[2] : -1,
+           (unsigned long long)bufferId,
+           idStatus,
+           (unsigned long long)allocationSize,
+@@ -268,10 +280,13 @@ status_t GraphicBufferMapper::freeBuffer(buffer_handle_t handle)
+     const uint64_t freesBefore =
+             sGbmapFrees.load(std::memory_order_relaxed);
+ 
+-    ALOGE("GBMAP FREE_BEGIN handle=%p fds=%d ints=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d imports=%llu frees=%llu alive=%lld",
++    ALOGE("GBMAP FREE_BEGIN handle=%p fds=%d ints=%d fd0=%d fd1=%d fd2=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d imports=%llu frees=%llu alive=%lld",
+           handle,
+           handle ? handle->numFds : -1,
+           handle ? handle->numInts : -1,
++          handle && handle->numFds > 0 ? handle->data[0] : -1,
++          handle && handle->numFds > 1 ? handle->data[1] : -1,
++          handle && handle->numFds > 2 ? handle->data[2] : -1,
+           (unsigned long long)bufferId,
+           idStatus,
+           (unsigned long long)allocationSize,
+-- 
+2.55.0
+

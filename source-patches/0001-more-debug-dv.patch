@@ -1,0 +1,215 @@
+From 3cd95d70d8ed15b96134eb5469b065b9000b047f Mon Sep 17 00:00:00 2001
+From: klozz <carlosj@klozz.dev>
+Date: Fri, 28 Aug 2026 07:57:12 +0000
+Subject: [PATCH 1/2] more debug dv
+
+Signed-off-by: klozz <carlosj@klozz.dev>
+---
+ libs/ui/GraphicBufferMapper.cpp | 147 +++++++++++++++++++++++++++++++-
+ 1 file changed, 145 insertions(+), 2 deletions(-)
+
+diff --git a/libs/ui/GraphicBufferMapper.cpp b/libs/ui/GraphicBufferMapper.cpp
+index 37a94bb043..28832f5887 100644
+--- a/libs/ui/GraphicBufferMapper.cpp
++++ b/libs/ui/GraphicBufferMapper.cpp
+@@ -20,6 +20,8 @@
+ 
+ #include <ui/GraphicBufferMapper.h>
+ 
++#include <atomic>
++
+ #include <grallocusage/GrallocUsageConversion.h>
+ 
+ #include <com_android_graphics_libui_flags.h>
+@@ -49,6 +51,15 @@ using namespace com::android::graphics::libui;
+ namespace android {
+ // ---------------------------------------------------------------------------
+ 
++static std::atomic<uint64_t> sGbmapImports{0};
++static std::atomic<uint64_t> sGbmapFrees{0};
++static std::atomic<uint64_t> sGbmapImportFailures{0};
++
++static int64_t gbmapAlive() {
++    return static_cast<int64_t>(sGbmapImports.load(std::memory_order_relaxed)) -
++           static_cast<int64_t>(sGbmapFrees.load(std::memory_order_relaxed));
++}
++
+ using LockResult = GraphicBufferMapper::LockResult;
+ 
+ ANDROID_SINGLETON_STATIC_INSTANCE( GraphicBufferMapper )
+@@ -114,9 +125,20 @@ status_t GraphicBufferMapper::importBuffer(const native_handle_t* rawHandle, uin
+                                            buffer_handle_t* outHandle) {
+     ATRACE_CALL();
+ 
+-    buffer_handle_t bufferHandle;
++    buffer_handle_t bufferHandle = nullptr;
+     status_t error = mMapper->importBuffer(rawHandle, &bufferHandle);
+     if (error != NO_ERROR) {
++        const uint64_t failures =
++                sGbmapImportFailures.fetch_add(1, std::memory_order_relaxed) + 1;
++        ALOGE("GBMAP IMPORT_FAIL raw=%p rawFds=%d rawInts=%d err=%d failures=%llu imports=%llu frees=%llu alive=%lld",
++              rawHandle,
++              rawHandle ? rawHandle->numFds : -1,
++              rawHandle ? rawHandle->numInts : -1,
++              error,
++              (unsigned long long)failures,
++              (unsigned long long)sGbmapImports.load(std::memory_order_relaxed),
++              (unsigned long long)sGbmapFrees.load(std::memory_order_relaxed),
++              (long long)gbmapAlive());
+         ALOGW("importBuffer(%p) failed: %d", rawHandle, error);
+         return error;
+     }
+@@ -124,11 +146,52 @@ status_t GraphicBufferMapper::importBuffer(const native_handle_t* rawHandle, uin
+     error = mMapper->validateBufferSize(bufferHandle, width, height, format, layerCount, usage,
+                                         stride);
+     if (error != NO_ERROR) {
++        ALOGE("GBMAP VALIDATE_FAIL raw=%p imported=%p err=%d %ux%u layers=%u fmt=%d usage=0x%llx stride=%u",
++              rawHandle,
++              bufferHandle,
++              error,
++              width,
++              height,
++              layerCount,
++              static_cast<int>(format),
++              (unsigned long long)usage,
++              stride);
+         ALOGE("validateBufferSize(%p) failed: %d", rawHandle, error);
+         freeBuffer(bufferHandle);
+         return static_cast<status_t>(error);
+     }
+ 
++    uint64_t bufferId = 0;
++    uint64_t allocationSize = 0;
++    const status_t idStatus = mMapper->getBufferId(bufferHandle, &bufferId);
++    const status_t sizeStatus = mMapper->getAllocationSize(bufferHandle, &allocationSize);
++
++    const uint64_t imports =
++            sGbmapImports.fetch_add(1, std::memory_order_relaxed) + 1;
++    const uint64_t frees =
++            sGbmapFrees.load(std::memory_order_relaxed);
++
++    ALOGE("GBMAP IMPORT raw=%p imported=%p rawFds=%d rawInts=%d impFds=%d impInts=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d %ux%u layers=%u fmt=%d usage=0x%llx stride=%u imports=%llu frees=%llu alive=%lld",
++          rawHandle,
++          bufferHandle,
++          rawHandle ? rawHandle->numFds : -1,
++          rawHandle ? rawHandle->numInts : -1,
++          bufferHandle ? bufferHandle->numFds : -1,
++          bufferHandle ? bufferHandle->numInts : -1,
++          (unsigned long long)bufferId,
++          idStatus,
++          (unsigned long long)allocationSize,
++          sizeStatus,
++          width,
++          height,
++          layerCount,
++          static_cast<int>(format),
++          (unsigned long long)usage,
++          stride,
++          (unsigned long long)imports,
++          (unsigned long long)frees,
++          (long long)imports - (long long)frees);
++
+     *outHandle = bufferHandle;
+ 
+     return NO_ERROR;
+@@ -136,7 +199,51 @@ status_t GraphicBufferMapper::importBuffer(const native_handle_t* rawHandle, uin
+ 
+ status_t GraphicBufferMapper::importBufferNoValidate(const native_handle_t* rawHandle,
+                                                      buffer_handle_t* outHandle) {
+-    return mMapper->importBuffer(rawHandle, outHandle);
++    status_t error = mMapper->importBuffer(rawHandle, outHandle);
++    if (error != NO_ERROR) {
++        const uint64_t failures =
++                sGbmapImportFailures.fetch_add(1, std::memory_order_relaxed) + 1;
++        ALOGE("GBMAP IMPORT_NV_FAIL raw=%p rawFds=%d rawInts=%d err=%d failures=%llu imports=%llu frees=%llu alive=%lld",
++              rawHandle,
++              rawHandle ? rawHandle->numFds : -1,
++              rawHandle ? rawHandle->numInts : -1,
++              error,
++              (unsigned long long)failures,
++              (unsigned long long)sGbmapImports.load(std::memory_order_relaxed),
++              (unsigned long long)sGbmapFrees.load(std::memory_order_relaxed),
++              (long long)gbmapAlive());
++        return error;
++    }
++
++    buffer_handle_t bufferHandle = outHandle ? *outHandle : nullptr;
++    uint64_t bufferId = 0;
++    uint64_t allocationSize = 0;
++    const status_t idStatus =
++            bufferHandle ? mMapper->getBufferId(bufferHandle, &bufferId) : BAD_VALUE;
++    const status_t sizeStatus =
++            bufferHandle ? mMapper->getAllocationSize(bufferHandle, &allocationSize) : BAD_VALUE;
++
++    const uint64_t imports =
++            sGbmapImports.fetch_add(1, std::memory_order_relaxed) + 1;
++    const uint64_t frees =
++            sGbmapFrees.load(std::memory_order_relaxed);
++
++    ALOGE("GBMAP IMPORT_NV raw=%p imported=%p rawFds=%d rawInts=%d impFds=%d impInts=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d imports=%llu frees=%llu alive=%lld",
++          rawHandle,
++          bufferHandle,
++          rawHandle ? rawHandle->numFds : -1,
++          rawHandle ? rawHandle->numInts : -1,
++          bufferHandle ? bufferHandle->numFds : -1,
++          bufferHandle ? bufferHandle->numInts : -1,
++          (unsigned long long)bufferId,
++          idStatus,
++          (unsigned long long)allocationSize,
++          sizeStatus,
++          (unsigned long long)imports,
++          (unsigned long long)frees,
++          (long long)imports - (long long)frees);
++
++    return NO_ERROR;
+ }
+ 
+ void GraphicBufferMapper::getTransportSize(buffer_handle_t handle,
+@@ -149,8 +256,44 @@ status_t GraphicBufferMapper::freeBuffer(buffer_handle_t handle)
+ {
+     ATRACE_CALL();
+ 
++    uint64_t bufferId = 0;
++    uint64_t allocationSize = 0;
++    const status_t idStatus =
++            handle ? mMapper->getBufferId(handle, &bufferId) : BAD_VALUE;
++    const status_t sizeStatus =
++            handle ? mMapper->getAllocationSize(handle, &allocationSize) : BAD_VALUE;
++
++    const uint64_t importsBefore =
++            sGbmapImports.load(std::memory_order_relaxed);
++    const uint64_t freesBefore =
++            sGbmapFrees.load(std::memory_order_relaxed);
++
++    ALOGE("GBMAP FREE_BEGIN handle=%p fds=%d ints=%d id=%llu idStatus=%d alloc=%llu sizeStatus=%d imports=%llu frees=%llu alive=%lld",
++          handle,
++          handle ? handle->numFds : -1,
++          handle ? handle->numInts : -1,
++          (unsigned long long)bufferId,
++          idStatus,
++          (unsigned long long)allocationSize,
++          sizeStatus,
++          (unsigned long long)importsBefore,
++          (unsigned long long)freesBefore,
++          (long long)importsBefore - (long long)freesBefore);
++
+     mMapper->freeBuffer(handle);
+ 
++    const uint64_t frees =
++            sGbmapFrees.fetch_add(1, std::memory_order_relaxed) + 1;
++    const uint64_t imports =
++            sGbmapImports.load(std::memory_order_relaxed);
++
++    ALOGE("GBMAP FREE_END handle=%p id=%llu imports=%llu frees=%llu alive=%lld",
++          handle,
++          (unsigned long long)bufferId,
++          (unsigned long long)imports,
++          (unsigned long long)frees,
++          (long long)imports - (long long)frees);
++
+     return NO_ERROR;
+ }
+ 
+-- 
+2.55.0
+

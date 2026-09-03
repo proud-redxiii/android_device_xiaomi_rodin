@@ -19,6 +19,9 @@ PATCHES=(
     "packages/modules/Bluetooth 0001-Add-L2CAP-and-A2DP-offload-coex-mechanism-for-MTK.patch"
     "packages/apps/Aperture 0001-Aperture-Allow-disabling-video-stabilization.patch"
     "packages/apps/Aperture 0001-Aperture-Enable-MediaTek-HFPS-Mode-for-60-FPS-video-.patch"
+    "frameworks/av 0001-codec2-add-legacy-Dolby-IGBA-compatibility.patch"
+    "frameworks/native 0001-more-debug-dv.patch"
+    "frameworks/native 0002-ui_log_individual_native_handle_file_descriptors_in_graphicbuffermapper.patch"
 )
 
 for entry in "${PATCHES[@]}"; do
