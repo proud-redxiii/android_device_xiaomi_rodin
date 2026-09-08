@@ -18,14 +18,12 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.BATTERY_STATS"
         tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:name=".XiaomiPartsApp"
         android:label="@string/app_name"
         android:theme="@style/XiaomiParts.Theme"
-        android:enableOnBackInvokedCallback="true"
         android:defaultToDeviceProtectedStorage="true"
         android:directBootAware="true">
 
@@ -47,10 +45,6 @@
 
         <service
             android:name=".touchsampling.TouchSamplingService"
-            android:exported="false" />
-
-        <service
-            android:name=".cpu.CpuControlService"
             android:exported="false" />
 
         <activity
@@ -79,7 +73,7 @@
 
             <meta-data
                 android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.homepage" />
+                android:value="com.android.settings.category.ia.system" />
 
             <!-- THIS IS THE FIX: Tells Android to wrap this item in a fully rounded Card -->
             <meta-data
@@ -103,17 +97,9 @@
                 android:resource="@drawable/ic_xiaomi_parts" />
             
             <meta-data
-                android:name="com.android.settings.icon_color_scheme" 
-                android:value="cyan"/>
-
-            <meta-data
-                android:name="com.android.settings.bg.hint"
-                android:resource="@color/settings_background_icon_color" />
-
-            <meta-data
-                android:name="com.android.settings.bg.argb"
-                android:value="-16725933" />
-
+                android:name="com.android.settings.icon_tintable"
+                android:value="true" />
+            
             <meta-data
                 android:name="com.android.settings.keyhint"
                 android:value="top_level_xiaomi_parts" />

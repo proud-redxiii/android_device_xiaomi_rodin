@@ -5,9 +5,10 @@
 -->
 <resources>
 
-    <style name="XiaomiParts.Theme" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="XiaomiParts.Theme" parent="@android:style/Theme.DeviceDefault.Settings">
+        
         <item name="android:windowIsTranslucent">false</item>
-        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -21,7 +22,8 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowContentTransitions">true</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.SettingsBase</item>
     </style>
 
 </resources>
