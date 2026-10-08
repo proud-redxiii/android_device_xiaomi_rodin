@@ -7,7 +7,7 @@
 $(call inherit-product, device/xiaomi/rodin/device.mk)
 
 # Inherit from the LineageOS configuration.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+$(call inherit-product, vendor/infinity/config/common_full_phone.mk)
 
 PRODUCT_BRAND := Xiaomi
 PRODUCT_DEVICE := rodin
@@ -21,16 +21,19 @@ PRODUCT_MODEL_FOR_ATTESTATION := $(PRODUCT_MODEL)
 PRODUCT_NAME_FOR_ATTESTATION := rodin_global
 PRODUCT_MANUFACTURER_FOR_ATTESTATION := $(PRODUCT_MANUFACTURER)
 
-WITH_GMS := true
+# Infinity-X Flags
+WITH_GAPPS := true
+INFINITY_MAINTAINER := orubensgoncalves
 TARGET_HAS_UDFPS := true
-TARGET_INCLUDE_ACCORD := false
+TARGET_SUPPORTS_QUICK_TAP := true
+TARGET_EXCLUDES_AUDIOFX := true
 
 PRODUCT_CHARACTERISTICS := nosdcard
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc="missi-user 16 BP2A.250605.031.A3 OS3.0.301.0.WOJMIXM release-keys" \
-    BuildFingerprint=POCO/rodin_global/rodin:16/BP2A.250605.031.A3/OS3.0.301.0.WOJMIXM:user/release-keys \
+    BuildDesc="missi-user 16 BP2A.250605.031.A3 OS3.0.302.0.WOJMIXM release-keys" \
+    BuildFingerprint=POCO/rodin_global/rodin:16/BP2A.250605.031.A3/OS3.0.302.0.WOJMIXM:user/release-keys \
     DeviceName=rodin \
     DeviceProduct=rodin_global \
     SystemDevice=rodin \
